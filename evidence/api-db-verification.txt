@@ -1,0 +1,30 @@
+=== 1. Initial DB (npm run show:bookings) ===
+id=1 | room_id=1 | owner='Nam' | title='Họp nhóm tuần'  | date='2026-12-14' | 09:00-10:00 | cancelled_at=null
+id=2 | room_id=3 | owner='Nam' | title='Demo cho khách' | date='2026-12-15' | 14:00-15:30 | cancelled_at=null
+id=3 | room_id=2 | owner='Hà'  | title='Phỏng vấn'      | date='2026-12-14' | 13:30-14:30 | cancelled_at=null
+
+=== 2. GET /api/bookings?owner=Nam ===
+[{"id":1,"roomId":1,"roomName":"Phòng Sen","owner":"Nam","title":"Họp nhóm tuần","date":"2026-12-14","startTime":"09:00","endTime":"10:00","cancelled_at":null},{"id":2,"roomId":3,"roomName":"Phòng Mai","owner":"Nam","title":"Demo cho khách","date":"2026-12-15","startTime":"14:00","endTime":"15:30","cancelled_at":null}]
+
+=== 3. PATCH /api/bookings/2/cancel ===
+{"ok":true}
+
+=== 4. PATCH /api/bookings/2/cancel (lan 2 - idempotent check) ===
+HTTP 404
+
+=== 5. GET /api/bookings?owner=Nam (sau khi huy ID=2) ===
+{"id":1,"roomId":1,"roomName":"Phòng Sen","owner":"Nam","title":"Họp nhóm tuần","date":"2026-12-14","startTime":"09:00","endTime":"10:00","cancelled_at":null}
+
+=== 6. POST /api/bookings (dat lai cung khung gio phong 3, 2026-12-15 14:00-15:30) ===
+{"ok":true}
+
+=== 7. Final DB (npm run show:bookings) ===
+id=1 | room_id=1 | owner='Nam' | title='Họp nhóm tuần'  | date='2026-12-14' | 09:00-10:00 | cancelled_at=null
+id=2 | room_id=3 | owner='Nam' | title='Demo cho khách' | date='2026-12-15' | 14:00-15:30 | cancelled_at='2026-12-13T14:03:08.546Z'
+id=3 | room_id=2 | owner='Hà'  | title='Phỏng vấn'      | date='2026-12-14' | 13:30-14:30 | cancelled_at=null
+id=4 | room_id=3 | owner='Nam' | title='Demo đặt lại'   | date='2026-12-15' | 14:00-15:30 | cancelled_at=null
+
+=== 8. Build check (npm run build) ===
+vite v7.1.5 building for production...
+31 modules transformed.
+built in 1.69s
